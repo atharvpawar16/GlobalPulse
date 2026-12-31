@@ -36,7 +36,27 @@ public static class EventClassifier
 
     public static string StripHtml(string html)
     {
-        return System.Text.RegularExpressions.Regex.Replace(html, "<.*?>", "").Trim();
+        if (string.IsNullOrEmpty(html)) return string.Empty;
+
+        // Drop script/style elements with their contents first: their text is code,
+        // not prose, and used to end up inside stored summaries.
+        var withoutBlocks = System.Text.RegularExpressions.Regex.Replace(
+            html,
+            @"<(script|style)\b[^>]*>.*?</\1\s*>",
+            " ",
+            System.Text.RegularExpressions.RegexOptions.Singleline |
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // Singleline so a tag broken across lines (RSS descriptions often carry those)
+        // is still matched; the old pattern stopped at the newline and leaked markup.
+        var withoutTags = System.Text.RegularExpressions.Regex.Replace(
+            withoutBlocks, "<[^>]*>", " ", System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        // Feeds escape punctuation; summaries should read "Fish & chips", not "Fish &amp; chips".
+        var decoded = System.Net.WebUtility.HtmlDecode(withoutTags);
+
+        // Tags became spaces, so collapse the runs they leave behind.
+        return System.Text.RegularExpressions.Regex.Replace(decoded, @"\s+", " ").Trim();
     }
 
     // "war" must not match inside words like "ransomware" or "software".

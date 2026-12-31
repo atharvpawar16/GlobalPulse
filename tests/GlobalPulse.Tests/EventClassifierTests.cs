@@ -28,6 +28,18 @@ public class EventClassifierTests
     public void StripHtml_removes_tags_and_trims() =>
         Assert.Equal("Hello world", EventClassifier.StripHtml("  <p>Hello <b>world</b></p> "));
 
+    [Fact]
+    public void StripHtml_strips_a_tag_broken_across_lines() =>
+        Assert.Equal("link text", EventClassifier.StripHtml("<a\n href=\"https://example.com\">link text</a>"));
+
+    [Fact]
+    public void StripHtml_drops_script_and_style_content() =>
+        Assert.Equal("keep me", EventClassifier.StripHtml("<p>keep me</p><script>var secret = 1;</script><style>.a{color:red}</style>"));
+
+    [Fact]
+    public void StripHtml_decodes_html_entities() =>
+        Assert.Equal("Fish & chips 'n' more", EventClassifier.StripHtml("Fish &amp; chips &#39;n&#39; more"));
+
     [Theory]
     [InlineData("short", 10, "short")]
     [InlineData("exactly10!", 10, "exactly10!")]
