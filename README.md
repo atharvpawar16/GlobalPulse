@@ -17,7 +17,7 @@ News is scattered across dozens of sites. I wanted one screen where I could see 
 ## What it does
 
 - **Satellite, hybrid and street map** (Esri imagery through Leaflet), with clustered markers.
-- **40+ feeds** read every 5 minutes: world news, security, disaster and cyber sources.
+- **39 feeds** read every 5 minutes: world news, security, disaster and cyber sources.
 - **Auto sorting** of headlines into Conflict, Disaster, Cyber, Political and News using keyword rules.
 - **Auto pinning:** the country named in a headline is looked up with Nominatim and placed on the map.
 - **Filters and search** by category, severity, time range and text.
